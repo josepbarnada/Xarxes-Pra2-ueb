@@ -27,9 +27,8 @@
 #define COR "COR"
 #define ERR "ERR"
 
-char IP[16] = "127.0.0.1";
-int port;
-int socketClient;
+char IP[16] = "0.0.0.0";
+int portTCPloc = 0;
 
 /* #define XYZ       1500                                                 */
 
@@ -70,16 +69,21 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* -1 si hi ha un error a la interfície de sockets.                       */
 int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes) {
   int err;
-  int socket_client = TCP_CreaSockClient(IPser, portTCPser);
+  int socket_client = TCP_CreaSockClient(IP, portTCPloc);
 
   if (socket_client == -1) {
     sprintf(TextRes, "TCP_CreaSockClient(): errno: %d, %s", err,
             T_ObteTextRes(&err));
     return -1;
   }
+
+  if(TCP_DemanaConnexio(socket_client, IPser, portTCPser)==-1){
+    sprintf(TextRes, "TCP_DemanaConnexio(): errno: %d, %s", err,
+        T_ObteTextRes(&err));
+    return -1;
+  }
+
   sprintf(TextRes, "Tot bé");
-  port = portTCPser;
-  socketClient = socket_client;
   return socket_client;
 }
 
