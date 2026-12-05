@@ -26,7 +26,6 @@
 
 /* Definició de constants, p.e., XYZ                                      */
 char IPloc[] = "127.0.0.1";
-int portTCPloc = 0;
 
 /* #define XYZ       1500                                                 */
 #define IP_LONG 16
@@ -60,7 +59,7 @@ int main(int argc, char *argv[]) {
     printf("Entra una URI (format: \"esq://nom_host(:port)/nom_fitxer\"): ");
     scanf("%s", uri);
 
-    n = desferURI(uri, esquema, nom_host, &portTCPloc, nom_fitxer);
+    n = desferURI(uri, esquema, nom_host, &port, nom_fitxer);
     printf("\n");
     printf("Nombre de valors assignats: %d\n", n);
     printf("Esquema: %s\n", esquema);
@@ -69,7 +68,7 @@ int main(int argc, char *argv[]) {
     printf("Nom fitxer: %s\n", nom_fitxer);
     printf("\n");
 
-    socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes);
+    socket_client = UEBc_DemanaConnexio(IPloc, port, TextRes);
 
     if (socket_client == -1) { // aqui o abans d dmeanr la uri?
       // suposo qeu s'ha de fer algo itractar l'error...
@@ -83,10 +82,10 @@ int main(int argc, char *argv[]) {
 
     printf("\n VOLS DEMANAR UN ALTRE FITXER? (0:no | 1:si):");
     scanf("%d", &continuar);
-}
-if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
-  // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
-}
+  }
+  if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
+    // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
+  }
   return 0;
 }
 
