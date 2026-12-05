@@ -133,7 +133,57 @@ int UEBs_AcceptaConnexio(int SckEsc, char *TextRes) {
 /*  comença per /, fitxer no es pot llegir, fitxer massa gran, etc.).     */
 int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
                         char *TextRes) {
-  // TODO: Implementar
+  char tipus[3];
+
+  char info1[9999];
+  char info2[9999];
+
+  int long1;
+  int long2 = 0;
+
+  int res;
+
+  FILE *fp;
+  char c;
+
+  res = RepiDesconstMis(SckCon, tipus, info1, &long1);
+  if (res < 0) {
+    return res;
+  }
+
+  // El servidor esperaba rebre un OBT
+  if (strcmp(tipus, OBT) != 0) {
+    return -2;
+  }
+
+  memcpy(TipusPeticio, tipus, 3);
+  memcpy(NomFitx, info1, long1);
+
+  // Mirar si el fitxer existeix i enviarlo al client
+  fp = fopen(NomFitx, "r");
+  if (fp == NULL) {
+    // TODO: Millorar la construccio del missatge d'error
+    ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
+    return -4;
+  }
+
+  while ((c = fgetc(fp)) != EOF) {
+    info2[long2] = c;
+    long2++;
+    if (long2 > 9999) {
+      ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20);
+      fclose(fp);
+      return -2;
+    }
+  }
+  fclose(fp);
+
+  res = ConstiEnvMis(SckCon, COR, info2, long2);
+  if (res < 0) {
+    return res;
+  }
+
+  return 0;
 }
 
 /* Tanca la connexió TCP d'identificador "SckCon".                        */
@@ -233,12 +283,12 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
   int enviat;
 
   if (long1 > 9999) {
-    return -1;
+    return -2;
   }
 
   if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
       strcmp(tipus, ERR) != 0) {
-    return -1;
+    return -2;
   }
 
   sprintf(mida, "%d", long1);
