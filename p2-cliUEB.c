@@ -79,13 +79,14 @@ int main(int argc, char *argv[]) {
     // long_fit = strlen(nom_fitxer);
 
     UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
-
-    if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
-      // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
-    }
-
     printf("Fitxer llegit: %s\n", fitxer);
-  }
+
+    printf("\n VOLS DEMANAR UN ALTRE FITXER? (0:no | 1:si):");
+    scanf("%d", &continuar);
+}
+if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
+  // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
+}
   return 0;
 }
 
