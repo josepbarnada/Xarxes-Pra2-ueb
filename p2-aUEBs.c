@@ -17,11 +17,17 @@
 /* #include <stdio.h>                                                     */
 /* #include "meu.h"                                                       */
 
+#include "p2-aUEBs.h"
 #include "p2-tTCP.h"
+#include <stdio.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 
 /* #define XYZ       1500                                                 */
+
+char IP[16] = "127.0.0.1";
+int port;
+int socketServer;
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -42,7 +48,7 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int UEBs_FuncioExterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* Inicia el S UEB: crea un nou socket TCP "servidor" a una @IP local     */
@@ -56,9 +62,22 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* Retorna:                                                               */
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error en la interfície de sockets.                      */
-int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes)
-{
-	
+int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes) {
+  int res;
+  int err;
+
+  res = TCP_CreaSockServidor(IP, portTCPser);
+  if (res == -1) {
+    sprintf(TextRes, "TCP_CreaSockServidor(): errno: %d, %s", err,
+            T_ObteTextRes(&err));
+    return -1;
+  } else {
+    sprintf(TextRes, "Tot bé");
+    *SckEsc = res;
+    port = portTCPser;
+    socketServer = res;
+    return 0;
+  }
 }
 
 /* Accepta una connexió d'un C UEB que arriba a través del socket TCP     */
@@ -71,9 +90,20 @@ int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes)
 /* Retorna:                                                               */
 /*  l'identificador del socket TCP connectat si tot va bé;                */
 /* -1 si hi ha un error a la interfície de sockets.                       */
-int UEBs_AcceptaConnexio(int SckEsc, char *TextRes)
-{
-	
+int UEBs_AcceptaConnexio(int SckEsc, char *TextRes) {
+  int res;
+  int err;
+
+  res = TCP_AcceptaConnexio(socketServer, IP, &port);
+
+  if (res == -1) {
+    sprintf(TextRes, "TCP_AcceptaConnexio(): errno: %d, %s", err,
+            T_ObteTextRes(&err));
+    return -1;
+  } else {
+    sprintf(TextRes, "Tot bé");
+    return res;
+  }
 }
 
 /* Serveix una petició UEB d'un C a través de la connexió TCP             */
@@ -96,10 +126,8 @@ int UEBs_AcceptaConnexio(int SckEsc, char *TextRes)
 /* -3 si l'altra part tanca la connexió;                                  */
 /* -4 si hi ha problemes amb el fitxer de la petició (p.e., nomfitxer no  */
 /*  comença per /, fitxer no es pot llegir, fitxer massa gran, etc.).     */
-int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx, char *TextRes)
-{
-	
-}
+int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
+                        char *TextRes) {}
 
 /* Tanca la connexió TCP d'identificador "SckCon".                        */
 /* Escriu un text que descriu el resultat de la funció a "TextRes".       */
@@ -110,10 +138,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx, char *Tex
 /* Retorna:                                                               */
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
-int UEBs_TancaConnexio(int SckCon, char *TextRes)
-{
-	
-}
+int UEBs_TancaConnexio(int SckCon, char *TextRes) {}
 
 /* Donat el socket TCP “connectat” d’identificador “SckCon”, troba        */
 /* l’adreça del socket local, omplint “IPloc” i “portTCPloc” amb          */
@@ -130,9 +155,8 @@ int UEBs_TancaConnexio(int SckCon, char *TextRes)
 /* Retorna:                                                               */
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
-int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPrem, int *portTCPrem, char *TextRes)
-{
-}
+int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
+                             char *IPrem, int *portTCPrem, char *TextRes) {}
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...) { }     */
@@ -143,7 +167,7 @@ int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPr
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int FuncioInterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* "Construeix" un missatge de PUEB a partir dels seus camps tipus,       */
@@ -160,10 +184,7 @@ int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPr
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio).       */
-int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1)
-{
-	
-}
+int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {}
 
 /* Rep a través del socket TCP “connectat” d’identificador “SckCon” un    */
 /* missatge de PUEB i el "desconstrueix", és a dir, obté els seus camps   */
@@ -180,7 +201,4 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1)
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio);       */
 /* -3 si l'altra part tanca la connexió.                                  */
-int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1)
-{
-	
-}
+int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {}
