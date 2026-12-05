@@ -127,7 +127,9 @@ int UEBs_AcceptaConnexio(int SckEsc, char *TextRes) {
 /* -4 si hi ha problemes amb el fitxer de la petició (p.e., nomfitxer no  */
 /*  comença per /, fitxer no es pot llegir, fitxer massa gran, etc.).     */
 int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
-                        char *TextRes) {}
+                        char *TextRes) {
+  // TODO: Implementar
+}
 
 /* Tanca la connexió TCP d'identificador "SckCon".                        */
 /* Escriu un text que descriu el resultat de la funció a "TextRes".       */
@@ -138,7 +140,21 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
 /* Retorna:                                                               */
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
-int UEBs_TancaConnexio(int SckCon, char *TextRes) {}
+int UEBs_TancaConnexio(int SckCon, char *TextRes) {
+  int res;
+  int err;
+
+  res = TCP_TancaSock(SckCon);
+
+  if (res == -1) {
+    sprintf(TextRes, "TCP_TancaSock(): errno: %d, %s", err,
+            T_ObteTextRes(&err));
+    return -1;
+  } else {
+    sprintf(TextRes, "Tot bé");
+    return 0;
+  }
+}
 
 /* Donat el socket TCP “connectat” d’identificador “SckCon”, troba        */
 /* l’adreça del socket local, omplint “IPloc” i “portTCPloc” amb          */
@@ -156,7 +172,28 @@ int UEBs_TancaConnexio(int SckCon, char *TextRes) {}
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
 int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
-                             char *IPrem, int *portTCPrem, char *TextRes) {}
+                             char *IPrem, int *portTCPrem, char *TextRes) {
+  int res;
+  int err;
+
+  res = TCP_TrobaAdrSockLoc(SckCon, IPloc, portTCPloc);
+
+  if (res == -1) {
+    sprintf(TextRes, "TCP_TrobaAdrSockLoc(): errno: %d, %s", err,
+            T_ObteTextRes(&err));
+    return -1;
+  }
+
+  res = TCP_TrobaAdrSockRem(SckCon, IPrem, portTCPrem);
+
+  if (res == -1) {
+    sprintf(TextRes, "TCP_TrobaAdrSockRem(): errno: %d, %s", err,
+            T_ObteTextRes(&err));
+    return -1;
+  }
+
+  return 0;
+}
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...) { }     */
