@@ -15,11 +15,13 @@
 /*  (si les funcions externes es cridessin entre elles, faria falta fer   */
 /*   un #include del propi fitxer capçalera)                              */
 
+#include "p2-aDNSc.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netdb.h>
 #include <stdio.h>
 #include <string.h>
+
 /* #include <stdio.h>                                                     */
 /* #include "meu.h"                                                       */
 
