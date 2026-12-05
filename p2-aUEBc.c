@@ -126,8 +126,8 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx, 
 
     res = RepiDesconstMis(SckCon, tipus, info1, long1);
 
-    if(tipus==ERR){
-        sprintf(TextRes,"la petició és ERRònia");
+    if(tipus==ERR){ //nose si sha de tractar aqui el text que hi ha a info.....
+        sprintf(TextRes,"La petició és errònia");
         return 1;
     }
 

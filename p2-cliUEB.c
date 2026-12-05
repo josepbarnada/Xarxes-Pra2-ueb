@@ -22,8 +22,13 @@
 #include "p2-aDNSc.h"
 
 /* Definició de constants, p.e., XYZ                                      */
+char IPloc[] = "127.0.0.1";
+int portTCPloc = 0;
+
+char TextRes[];
 
 /* #define XYZ       1500                                                 */
+#define IP_LONG 16
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -38,9 +43,35 @@ int desferURI(const char *uri, char *esq, char *nom_host, int *port, char *nom_f
 int main(int argc,char *argv[])
 {
  /* Declaració de variables, p.e., int n;                                 */
+    int continuar = 1;
+    char IPser[IP_LONG] = "192.168.1.36";
+    int portTCPser = 8000;
+    int socket_client;
+    char *fitxer;
 
  /* Expressions, estructures de control, crides a funcions, etc.          */
+    while (continuar) {
 
+    printf("Entra la IP del servidor: ");
+    scanf("%s", IPser);
+
+    printf("Entra el port del servidor: ");
+    scanf("%d", &portTCPser);
+
+    printf("Iniciant connexio al servidor %s amb port: %d\n", IPser, portTCPser);
+
+    if (socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes) == -1){
+        //suposo qeu s'ha de fer algo itractar l'error...
+        //ii tancar el socket cliento algo??
+    }
+
+    printf("\nClient (socket local):\n\tIP:\t%s\n\tPort:\t%d\n", IPloc, portTCPloc);
+    printf("\nServer (socket remot):\n\tIP:\t%s\n\tPort:\t%d\n", IPser, portTCPser);
+
+    printf("Demana un fitxer: ");
+    scanf("%s", fitxer);
+
+    printf("Fitxer llegit: %s\n", fitxer);
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
@@ -72,5 +103,5 @@ int main(int argc,char *argv[])
 /*  -1 en la resta de casos.                                              */
 int desferURI(const char *uri, char *esq, char *nom_host, int *port, char *nom_fitx)
 {
-	
+    return 0;
 }
