@@ -73,7 +73,6 @@ int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes) {
   int socket_client = TCP_CreaSockClient(IPser, portTCPser);
 
   if (socket_client == -1) {
-    T_ObteTextRes(TextRes);
     sprintf(TextRes, "TCP_CreaSockClient(): errno: %d, %s", err,
             T_ObteTextRes(&err));
     return -1;
@@ -108,7 +107,7 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
   int res;
   char tipus;
 
-  res = ConstiEnvMis(SckCon, OBT, NomFitx, LongFitx);
+  res = ConstiEnvMis(SckCon, OBT, NomFitx, *LongFitx);
   if (res == -1) { /* -1 si hi ha un error a la interfície de sockets; */
     sprintf(TextRes, "ConstiEnvMis(): errno: %d, %s", err, T_ObteTextRes(&err));
     return -1;
@@ -119,7 +118,7 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
   }
   /*0 si tot va bé; */
 
-  res = RepiDesconstMis(SckCon, tipus, Fitx, LongFitx);
+  res = RepiDesconstMis(SckCon, &tipus, Fitx, LongFitx);
 
   if (tipus ==
       ERR) { // nose si sha de tractar aqui el text que hi ha a info.....
