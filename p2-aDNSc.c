@@ -15,6 +15,11 @@
 /*  (si les funcions externes es cridessin entre elles, faria falta fer   */
 /*   un #include del propi fitxer capçalera)                              */
 
+#include <arpa/inet.h>
+#include <errno.h>
+#include <netdb.h>
+#include <stdio.h>
+#include <string.h>
 /* #include <stdio.h>                                                     */
 /* #include "meu.h"                                                       */
 
@@ -38,7 +43,7 @@
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int DNSc_FuncioExterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* Donat el nom DNS "NomDNS" obté la corresponent @IP i l'escriu a "IP"   */
@@ -54,9 +59,22 @@
 /* Retorna:                                                               */
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error.                                                  */
-int DNSc_ResolDNSaIP(const char *NomDNS, char *IP, char *TextRes)
-{
 
+int DNSc_ResolDNSaIP(const char *NomDNS, char *IP, char *TextRes) {
+  struct hostent *dadesHOST;
+  struct in_addr adrHOST;
+
+  dadesHOST = gethostbyname(NomDNS);
+  if (dadesHOST == NULL) {
+    sprintf(TextRes, "gethostbyname(): %s", hstrerror(errno));
+    printf("Error: %s\n", TextRes);
+    return -1;
+  } else {
+    adrHOST.s_addr = *((unsigned long *)dadesHOST->h_addr_list[0]);
+    strcpy(IP, (char *)inet_ntoa(adrHOST));
+    sprintf(TextRes, "Tot bé");
+    return 0;
+  }
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
@@ -68,5 +86,5 @@ int DNSc_ResolDNSaIP(const char *NomDNS, char *IP, char *TextRes)
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int FuncioInterna(arg1, arg2...)
 {
-	
+
 } */
