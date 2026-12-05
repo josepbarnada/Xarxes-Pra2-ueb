@@ -20,6 +20,7 @@
 #include "p2-aUEBs.h"
 #include "p2-tTCP.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Definició de constants, p.e., XYZ                                      */
@@ -272,4 +273,43 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio);       */
 /* -3 si l'altra part tanca la connexió.                                  */
-int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {}
+int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
+  int rebut;
+  char mida[4];
+
+  rebut = TCP_Rep(SckCon, tipus, 3);
+
+  if (rebut == 0) {
+    return -3;
+  } else if (rebut == -1) {
+    return -1;
+  }
+
+  // Comprobar el tipus
+  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
+      strcmp(tipus, ERR) != 0) {
+    return -2;
+  }
+
+  rebut = TCP_Rep(SckCon, mida, 4);
+  if (rebut == 0) {
+    return -3;
+  } else if (rebut == -1) {
+    return -1;
+  }
+
+  *long1 = atoi(mida);
+  if (*long1 < 0 || *long1 > 9999) {
+    return -2;
+  }
+
+  rebut = TCP_Rep(SckCon, info1, *long1);
+
+  if (rebut == 0) {
+    return -3;
+  } else if (rebut == -1) {
+    return -1;
+  }
+
+  return 0;
+}
