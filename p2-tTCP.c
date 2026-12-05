@@ -14,7 +14,7 @@
 /* Inclusió de llibreries, p.e. #include <stdio.h> o #include "meu.h"     */
 /*  (si les funcions externes es cridessin entre elles, faria falta fer   */
 /*   un #include del propi fitxer capçalera)                              */
-#include "p1-tTCP.h"
+#include "p2-tTCP.h"
 
 #include <string.h>
 
