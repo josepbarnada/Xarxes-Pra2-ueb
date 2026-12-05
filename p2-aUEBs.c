@@ -139,19 +139,27 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   int long1;
   int long2 = 0;
 
+  int err;
   int res;
 
   FILE *fp;
   char c;
 
   res = RepiDesconstMis(SckCon, tipus, info1, &long1);
-  if (res < 0) {
-    return res;
-  }
-
-  // El servidor esperaba rebre un OBT
-  if (strcmp(tipus, OBT) != 0) {
+  if (res == -3) {
+    sprintf(TextRes,
+            "RepiDesconstMis(): Num Error: %d, client a tencat la connexió",
+            res);
+    return -3;
+  } else if (res == -2 || strcmp(tipus, OBT) != 0) {
+    sprintf(TextRes, "RepiDesconstMis(): Num Error: %d, protocol incorrecta",
+            res);
     return -2;
+  } else if (res == -1) {
+    sprintf(
+        TextRes,
+        "RepiDesconstMis(): Num Error: %d, error de sockets:\n\tErrno: %d, %s",
+        res, err, T_ObteTextRes(&err));
   }
 
   memcpy(TipusPeticio, tipus, 3);
@@ -162,6 +170,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   if (fp == NULL) {
     // TODO: Millorar la construccio del missatge d'error
     ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
+    sprintf(TextRes, "Num Error: %d, fitxer no trobat", res);
     return -4;
   }
 
@@ -170,6 +179,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
     long2++;
     if (long2 > 9999) {
       ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20);
+      sprintf(TextRes, "Num Error: %d, fitxer massa gran", res);
       fclose(fp);
       return -2;
     }
@@ -177,8 +187,15 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   fclose(fp);
 
   res = ConstiEnvMis(SckCon, COR, info2, long2);
-  if (res < 0) {
-    return res;
+  if (res == -2) {
+    sprintf(TextRes, "RepiDesconstMis(): Num Error: %d, protocol incorrecta",
+            res);
+    return -2;
+  } else if (res == -1) {
+    sprintf(
+        TextRes,
+        "RepiDesconstMis(): Num Error: %d, error de sockets:\n\tErrno: %d, %s",
+        res, err, T_ObteTextRes(&err));
   }
 
   return 0;
