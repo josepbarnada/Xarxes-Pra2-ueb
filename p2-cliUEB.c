@@ -50,7 +50,7 @@ int main(int argc, char *argv[]) {
     char nom_fitxer[200]; //la mida daquest es aixo???...
     char esquema[100], nom_host[100];
     char fitxer[9999]; //el contingut aixi??
-    int n, port, long_fit;
+    int n, port, long_fit=0;
 
   /* Expressions, estructures de control, crides a funcions, etc.          */
     while (continuar) {
@@ -67,8 +67,9 @@ int main(int argc, char *argv[]) {
         printf("Nom fitxer: %s\n", nom_fitxer);
         printf("\n");
 
+        socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes);
 
-        if (socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes) == -1) { //aqui o abans d dmeanr la uri?
+        if(socket_client== -1) { //aqui o abans d dmeanr la uri?
         // suposo qeu s'ha de fer algo itractar l'error...
         // ii tancar el socket cliento algo??
         }
@@ -76,7 +77,7 @@ int main(int argc, char *argv[]) {
 
         //long_fit = strlen(nom_fitxer);
 
-        UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, long_fit, TextRes);
+        UEBc_ObteFitxer(socket_client, nom_fitxer, &fitxer, &long_fit, &TextRes);
 
         if (UEBc_TancaConnexio(socket_client, TextRes)==-1){
             //suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
