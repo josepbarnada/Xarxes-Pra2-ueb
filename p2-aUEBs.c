@@ -148,7 +148,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   res = RepiDesconstMis(SckCon, tipus, info1, &long1);
   if (res == -3) {
     sprintf(TextRes,
-            "RepiDesconstMis(): Num Error: %d, client a tencat la connexió",
+            "RepiDesconstMis(): Num Error: %d, client a tancat la connexió",
             res);
     return -3;
   } else if (res == -2 || memcmp(tipus, OBT, 3) != 0) {
