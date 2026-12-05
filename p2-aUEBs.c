@@ -147,13 +147,8 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   char c;
 
   res = RepiDesconstMis(SckCon, tipus, info1, &long1);
-
-  if (res == -1) {
-    return -1;
-  } else if (res == -2) {
-    return -2;
-  } else if (res == -3) {
-    return -3;
+  if (res < 0) {
+    return res;
   }
 
   // El servidor esperaba rebre un OBT
@@ -167,20 +162,25 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   // Mirar si el fitxer existeix i enviarlo al client
   fp = fopen(NomFitx, "r");
   if (fp == NULL) {
+    // TODO: Millorar la construccio del missatge d'error
+    ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
     return -4;
   }
 
   while ((c = fgetc(fp)) != EOF) {
     info2[long2] = c;
     long2++;
+    if (long2 > 9999) {
+      ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20);
+      fclose(fp);
+      return -2;
+    }
   }
   fclose(fp);
 
   res = ConstiEnvMis(SckCon, COR, info2, long2);
-  if (res == -1) {
-    return -1;
-  } else if (res == -2) {
-    return -2;
+  if (res < 0) {
+    return res;
   }
 
   return 0;
