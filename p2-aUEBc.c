@@ -31,9 +31,6 @@ char IP[16] = "127.0.0.1";
 int port;
 int socketClient;
 
-char info1[9999];
-int long1;
-
 /* #define XYZ       1500                                                 */
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
@@ -122,7 +119,7 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
   }
   /*0 si tot va bé; */
 
-  res = RepiDesconstMis(SckCon, tipus, info1, long1);
+  res = RepiDesconstMis(SckCon, tipus, Fitx, LongFitx);
 
   if (tipus ==
       ERR) { // nose si sha de tractar aqui el text que hi ha a info.....
@@ -146,8 +143,6 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
   }
   /*  0 si tot va bé; */
 
-  // AQUI OBTENIR FITXER.. SI ES ERROR UES TORNA 1.. SI NO PUES RETORNA EL Q
-  // TOCA I 0
 
   sprintf(TextRes, "Tot bé");
   return 0;
