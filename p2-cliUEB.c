@@ -72,6 +72,7 @@ int main(int argc,char *argv[])
     scanf("%s", fitxer);
 
     printf("Fitxer llegit: %s\n", fitxer);
+ }
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
