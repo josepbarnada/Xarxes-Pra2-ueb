@@ -18,8 +18,9 @@
 /* #include <stdio.h>                                                     */
 /* #include "meu.h"                                                       */
 
-#include "p2-aUEBc.h"
 #include "p2-aDNSc.h"
+#include "p2-aUEBc.h"
+#include <stdio.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 char IPloc[] = "127.0.0.1";
@@ -38,19 +39,19 @@ char TextRes[];
 
 /* int FuncioInterna(arg1, arg2...);                                      */
 
-int desferURI(const char *uri, char *esq, char *nom_host, int *port, char *nom_fitx);
+int desferURI(const char *uri, char *esq, char *nom_host, int *port,
+              char *nom_fitx);
 
-int main(int argc,char *argv[])
-{
- /* Declaració de variables, p.e., int n;                                 */
-    int continuar = 1;
-    char IPser[IP_LONG] = "192.168.1.36";
-    int portTCPser = 8000;
-    int socket_client;
-    char *fitxer;
+int main(int argc, char *argv[]) {
+  /* Declaració de variables, p.e., int n;                                 */
+  int continuar = 1;
+  char IPser[IP_LONG] = "192.168.1.36";
+  int portTCPser = 8000;
+  int socket_client;
+  char *fitxer;
 
- /* Expressions, estructures de control, crides a funcions, etc.          */
-    while (continuar) {
+  /* Expressions, estructures de control, crides a funcions, etc.          */
+  while (continuar) {
 
     printf("Entra la IP del servidor: ");
     scanf("%s", IPser);
@@ -58,21 +59,24 @@ int main(int argc,char *argv[])
     printf("Entra el port del servidor: ");
     scanf("%d", &portTCPser);
 
-    printf("Iniciant connexio al servidor %s amb port: %d\n", IPser, portTCPser);
+    printf("Iniciant connexio al servidor %s amb port: %d\n", IPser,
+           portTCPser);
 
-    if (socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes) == -1){
-        //suposo qeu s'ha de fer algo itractar l'error...
-        //ii tancar el socket cliento algo??
+    if (socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes) == -1) {
+      // suposo qeu s'ha de fer algo itractar l'error...
+      // ii tancar el socket cliento algo??
     }
 
-    printf("\nClient (socket local):\n\tIP:\t%s\n\tPort:\t%d\n", IPloc, portTCPloc);
-    printf("\nServer (socket remot):\n\tIP:\t%s\n\tPort:\t%d\n", IPser, portTCPser);
+    printf("\nClient (socket local):\n\tIP:\t%s\n\tPort:\t%d\n", IPloc,
+           portTCPloc);
+    printf("\nServer (socket remot):\n\tIP:\t%s\n\tPort:\t%d\n", IPser,
+           portTCPser);
 
     printf("Demana un fitxer: ");
     scanf("%s", fitxer);
 
     printf("Fitxer llegit: %s\n", fitxer);
- }
+  }
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
@@ -84,7 +88,7 @@ int main(int argc,char *argv[])
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int FuncioInterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* Desfà l'URI "uri" en les seves parts: l'esquema (protocol) "esq", el   */
@@ -102,7 +106,7 @@ int main(int argc,char *argv[])
 /*  el nombre de parts de l'URI que s'han assignat, 4 si l'URI tenia      */
 /*  número de port o 3 si no en tenia.                                    */
 /*  -1 en la resta de casos.                                              */
-int desferURI(const char *uri, char *esq, char *nom_host, int *port, char *nom_fitx)
-{
-    return 0;
+int desferURI(const char *uri, char *esq, char *nom_host, int *port,
+              char *nom_fitx) {
+  return 0;
 }

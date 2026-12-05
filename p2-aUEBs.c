@@ -289,7 +289,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
     return -2;
   }
 
-  sprintf(mida, "%d", long1);
+  sprintf(mida, "%u", long1);
 
   memcpy(missatge, tipus, 3);
   memcpy(missatge + 3, mida, 4);

@@ -18,6 +18,9 @@
 /* #include "meu.h"                                                       */
 
 #include "p2-tTCP.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 #define OBT "OBT"
@@ -30,7 +33,6 @@ int socketClient;
 
 char info1[9999];
 int long1;
-
 
 /* #define XYZ       1500                                                 */
 
@@ -53,7 +55,7 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int UEBc_FuncioExterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* Crea un socket TCP "client" en una @IP i #port TCP local qualsevol, a  */
@@ -69,22 +71,20 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* Retorna:                                                               */
 /*  l'identificador del socket TCP connectat si tot va bé;                */
 /* -1 si hi ha un error a la interfície de sockets.                       */
-int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes)
-{
-    int err;
-    int socket_client = TCP_CreaSockClient(IPser, portTCPser);
-    
-    if (socket_client == -1) {
-        T_ObteTextRes(TextRes);
-        sprintf(TextRes, "TCP_CreaSockClient(): errno: %d, %s", err,
+int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes) {
+  int err;
+  int socket_client = TCP_CreaSockClient(IPser, portTCPser);
+
+  if (socket_client == -1) {
+    T_ObteTextRes(TextRes);
+    sprintf(TextRes, "TCP_CreaSockClient(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    }
-    sprintf(TextRes,"Tot bé");
-    port = portTCPser;
-    socketClient = socket_client;
-    return socket_client;
-	
+    return -1;
+  }
+  sprintf(TextRes, "Tot bé");
+  port = portTCPser;
+  socketClient = socket_client;
+  return socket_client;
 }
 
 /* Obté el fitxer de nom "NomFitx" del S UEB a través de la connexió TCP  */
@@ -101,56 +101,56 @@ int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes)
 /*                                                                        */
 /* Retorna:                                                               */
 /*  0 si el fitxer existeix al servidor;                                  */
-/*  1 la petició és ERRònia (p.e., el fitxer no existeix);  FALTA IMPLEMENTAR              */
+/*  1 la petició és ERRònia (p.e., el fitxer no existeix);  FALTA IMPLEMENTAR */
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio, etc.); */
 /* -3 si l'altra part tanca la connexió.                                  */
-int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx, char *TextRes)
-{
-    int err;
-    int res;
-    char tipus;
+int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
+                    char *TextRes) {
+  int err;
+  int res;
+  char tipus;
 
-    res = ConstiEnvMis(SckCon, OBT, NomFitx, LongFitx);
-    if (res == -1){ /* -1 si hi ha un error a la interfície de sockets; */
-        sprintf(TextRes, "ConstiEnvMis(): errno: %d, %s", err,
+  res = ConstiEnvMis(SckCon, OBT, NomFitx, LongFitx);
+  if (res == -1) { /* -1 si hi ha un error a la interfície de sockets; */
+    sprintf(TextRes, "ConstiEnvMis(): errno: %d, %s", err, T_ObteTextRes(&err));
+    return -1;
+  } else if (res == -2) { /* -2 si protocol és incorrecte (longitud camps, tipus
+                             de peticio). */
+    sprintf(TextRes, "ConstiEnvMis(): errno: %d, %s", err, T_ObteTextRes(&err));
+    return -2;
+  }
+  /*0 si tot va bé; */
+
+  res = RepiDesconstMis(SckCon, tipus, info1, long1);
+
+  if (tipus ==
+      ERR) { // nose si sha de tractar aqui el text que hi ha a info.....
+    sprintf(TextRes, "La petició és errònia");
+    return 1;
+  }
+
+  if (res == -1) { /* -1 si hi ha un error a la interfície de sockets;*/
+    sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    } else if (res==-2){ /* -2 si protocol és incorrecte (longitud camps, tipus de peticio). */
-        sprintf(TextRes, "ConstiEnvMis(): errno: %d, %s", err,
+    return -1;
+  } else if (res == -2) { /* -2 si protocol és incorrecte (longitud camps, tipus
+                             de peticio); */
+    sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -2;
-    }
-    /*0 si tot va bé; */
-
-
-    res = RepiDesconstMis(SckCon, tipus, info1, long1);
-
-    if(tipus==ERR){ //nose si sha de tractar aqui el text que hi ha a info.....
-        sprintf(TextRes,"La petició és errònia");
-        return 1;
-    }
-
-    if (res==-1){ /* -1 si hi ha un error a la interfície de sockets;*/
-        sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
+    return -2;
+  } else if (res == -3) { /* -3 si l'altra part tanca la connexió.  */
+    sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    } else if(res==-2){ /* -2 si protocol és incorrecte (longitud camps, tipus de peticio); */
-        sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
-            T_ObteTextRes(&err));
-        return -2;
-    } else if(res==-3){ /* -3 si l'altra part tanca la connexió.  */
-        sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
-            T_ObteTextRes(&err));
-        return -3;       
-    }
-    /*  0 si tot va bé; */
+    return -3;
+  }
+  /*  0 si tot va bé; */
 
-    //AQUI OBTENIR FITXER.. SI ES ERROR UES TORNA 1.. SI NO PUES RETORNA EL Q TOCA I 0
+  // AQUI OBTENIR FITXER.. SI ES ERROR UES TORNA 1.. SI NO PUES RETORNA EL Q
+  // TOCA I 0
 
-
-    sprintf(TextRes,"Tot bé");	
-    return 0;
+  sprintf(TextRes, "Tot bé");
+  return 0;
 }
 
 /* Tanca la connexió TCP d'identificador "SckCon".                        */
@@ -162,17 +162,16 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx, 
 /* Retorna:                                                               */
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
-int UEBc_TancaConnexio(int SckCon, char *TextRes)
-{
-    int err; 
+int UEBc_TancaConnexio(int SckCon, char *TextRes) {
+  int err;
 
-	if (TCP_TancaSock(SckCon)==-1){
-        sprintf(TextRes, "TCP_TancaConnexio(): errno: %d, %s", err,
+  if (TCP_TancaSock(SckCon) == -1) {
+    sprintf(TextRes, "TCP_TancaConnexio(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    }
-    sprintf(TextRes,"Tot bé");
-    return 0;
+    return -1;
+  }
+  sprintf(TextRes, "Tot bé");
+  return 0;
 }
 
 /* Donat el socket TCP “connectat” d’identificador “SckCon”, troba        */
@@ -190,24 +189,24 @@ int UEBc_TancaConnexio(int SckCon, char *TextRes)
 /* Retorna:                                                               */
 /*   0 si tot va bé;                                                      */
 /*  -1 si hi ha un error a la interfície de sockets.                      */
-int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPrem, int *portTCPrem, char *TextRes)
-{
-    int err;
+int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
+                             char *IPrem, int *portTCPrem, char *TextRes) {
+  int err;
 
-    if (TCP_TrobaAdrSockLoc(SckCon, IPloc, portTCPloc)==-1){
-        sprintf(TextRes, "TCP_TrobaAdrSockLoc(): errno: %d, %s", err,
+  if (TCP_TrobaAdrSockLoc(SckCon, IPloc, portTCPloc) == -1) {
+    sprintf(TextRes, "TCP_TrobaAdrSockLoc(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    }
+    return -1;
+  }
 
-    if (TCP_TrobaAdrSockRem(SckCon, IPrem, portTCPrem)==-1){
-        sprintf(TextRes, "TCP_TrobaAdrSockRem(): errno: %d, %s", err,
+  if (TCP_TrobaAdrSockRem(SckCon, IPrem, portTCPrem) == -1) {
+    sprintf(TextRes, "TCP_TrobaAdrSockRem(): errno: %d, %s", err,
             T_ObteTextRes(&err));
-        return -1;
-    }
+    return -1;
+  }
 
-    sprintf(TextRes,"Tot bé");
-    return 0;
+  sprintf(TextRes, "Tot bé");
+  return 0;
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
@@ -219,7 +218,7 @@ int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPr
 /* Descripció de la funció, dels arguments, valors de retorn, etc.        */
 /* int FuncioInterna(arg1, arg2...)
 {
-	
+
 } */
 
 /* "Construeix" un missatge de PUEB a partir dels seus camps tipus,       */
@@ -236,8 +235,7 @@ int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPr
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio).       */
-int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1)
-{
+int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
   char missatge[10006];
   char mida[4];
   int midaPUEB = 0;
@@ -284,9 +282,8 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1)
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio);       */
 /* -3 si l'altra part tanca la connexió.                                  */
-int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1)
-{
-	  int rebut;
+int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
+  int rebut;
   char mida[4];
 
   rebut = TCP_Rep(SckCon, tipus, 3);
