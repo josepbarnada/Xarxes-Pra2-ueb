@@ -21,6 +21,8 @@
 #include "p2-aDNSc.h"
 #include "p2-aUEBc.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 char IPloc[] = "127.0.0.1";
@@ -42,51 +44,49 @@ int desferURI(const char *uri, char *esq, char *nom_host, int *port,
 
 int main(int argc, char *argv[]) {
   /* Declaració de variables, p.e., int n;                                 */
-    int continuar = 1;
-    char TextRes[9999];
-    int socket_client;
+  int continuar = 1;
+  char TextRes[9999];
+  int socket_client;
 
-    char uri[200];
-    char nom_fitxer[200]; //la mida daquest es aixo???...
-    char esquema[100], nom_host[100];
-    char fitxer[9999]; //el contingut aixi??
-    int n, port, long_fit=0;
+  char uri[200];
+  char nom_fitxer[200]; // la mida daquest es aixo???...
+  char esquema[100], nom_host[100];
+  char fitxer[9999]; // el contingut aixi??
+  int n, port, long_fit = 0;
 
   /* Expressions, estructures de control, crides a funcions, etc.          */
-    while (continuar) {
-        
-        printf("Entra una URI (format: \"esq://nom_host(:port)/nom_fitxer\"): ");
-        scanf("%s", uri);
+  while (continuar) {
 
-        n = desferURI(uri, esquema, nom_host, &portTCPloc, nom_fitxer);
-        printf("\n");
-        printf("Nombre de valors assignats: %d\n", n);
-        printf("Esquema: %s\n", esquema);
-        printf("Nom DNS (o @IP): %s\n", nom_host);
-        printf("#port: %d\n", port);
-        printf("Nom fitxer: %s\n", nom_fitxer);
-        printf("\n");
+    printf("Entra una URI (format: \"esq://nom_host(:port)/nom_fitxer\"): ");
+    scanf("%s", uri);
 
-        socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes);
+    n = desferURI(uri, esquema, nom_host, &portTCPloc, nom_fitxer);
+    printf("\n");
+    printf("Nombre de valors assignats: %d\n", n);
+    printf("Esquema: %s\n", esquema);
+    printf("Nom DNS (o @IP): %s\n", nom_host);
+    printf("#port: %d\n", port);
+    printf("Nom fitxer: %s\n", nom_fitxer);
+    printf("\n");
 
-        if(socket_client== -1) { //aqui o abans d dmeanr la uri?
-        // suposo qeu s'ha de fer algo itractar l'error...
-        // ii tancar el socket cliento algo??
-        }
+    socket_client = UEBc_DemanaConnexio(IPloc, portTCPloc, TextRes);
 
-
-        //long_fit = strlen(nom_fitxer);
-
-        UEBc_ObteFitxer(socket_client, nom_fitxer, &fitxer, &long_fit, &TextRes);
-
-        if (UEBc_TancaConnexio(socket_client, TextRes)==-1){
-            //suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
-        }
-
-        printf("Fitxer llegit: %s\n", fitxer);
-        
+    if (socket_client == -1) { // aqui o abans d dmeanr la uri?
+      // suposo qeu s'ha de fer algo itractar l'error...
+      // ii tancar el socket cliento algo??
     }
-    return 0;
+
+    // long_fit = strlen(nom_fitxer);
+
+    UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
+
+    if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
+      // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
+    }
+
+    printf("Fitxer llegit: %s\n", fitxer);
+  }
+  return 0;
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
@@ -116,35 +116,36 @@ int main(int argc, char *argv[]) {
 /*  el nombre de parts de l'URI que s'han assignat, 4 si l'URI tenia      */
 /*  número de port o 3 si no en tenia.                                    */
 /*  -1 en la resta de casos.                                              */
-int desferURI(const char *uri, char *esq, char *nom_host, int *port, char *nom_fitx) {
-    int nassignats;
-    char port_str[100];
-    
-    strcpy(esq,"");
-    strcpy(nom_host,"");
-    *port = 0;
-    strcpy(nom_fitx,"");
-    
-    /* Es prova una assignació de 4 valors */
-    nassignats = sscanf(uri,"%[^:]://%[^:]:%[^/]%s",esq,nom_host,port_str,nom_fitx);
+int desferURI(const char *uri, char *esq, char *nom_host, int *port,
+              char *nom_fitx) {
+  int nassignats;
+  char port_str[100];
 
-    /* URIs amb #port, p.e., esq://host:port/fitx, tindran 4 valors assignats */
-    if(nassignats==4)
-    {
+  strcpy(esq, "");
+  strcpy(nom_host, "");
+  *port = 0;
+  strcpy(nom_fitx, "");
+
+  /* Es prova una assignació de 4 valors */
+  nassignats =
+      sscanf(uri, "%[^:]://%[^:]:%[^/]%s", esq, nom_host, port_str, nom_fitx);
+
+  /* URIs amb #port, p.e., esq://host:port/fitx, tindran 4 valors assignats */
+  if (nassignats == 4) {
     *port = atoi(port_str);
     return nassignats;
-    }  
-    
-    /* URIs sense #port, p.e., esq://host/fitx, tindran 2 valors assignats; */
-    /* llavors es fa port = 0 i ...                                         */
-    if(nassignats==2)
+  }
+
+  /* URIs sense #port, p.e., esq://host/fitx, tindran 2 valors assignats; */
+  /* llavors es fa port = 0 i ...                                         */
+  if (nassignats == 2)
     *port = 0;
-    /* ... es prova una nova assignació, ara de 3 valors */
-    nassignats = sscanf(uri,"%[^:]://%[^/]%s",esq,nom_host,nom_fitx);
-    
-    if(nassignats==3) 
+  /* ... es prova una nova assignació, ara de 3 valors */
+  nassignats = sscanf(uri, "%[^:]://%[^/]%s", esq, nom_host, nom_fitx);
+
+  if (nassignats == 3)
     return nassignats;
-    
-    /* No s'han assignat ni 4 ni 3 parts de l'URI */
-    return -1;
+
+  /* No s'han assignat ni 4 ni 3 parts de l'URI */
+  return -1;
 }
