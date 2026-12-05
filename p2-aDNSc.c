@@ -69,7 +69,6 @@ int DNSc_ResolDNSaIP(const char *NomDNS, char *IP, char *TextRes) {
   dadesHOST = gethostbyname(NomDNS);
   if (dadesHOST == NULL) {
     sprintf(TextRes, "gethostbyname(): %s", hstrerror(errno));
-    printf("Error: %s\n", TextRes);
     return -1;
   } else {
     adrHOST.s_addr = *((unsigned long *)dadesHOST->h_addr_list[0]);
