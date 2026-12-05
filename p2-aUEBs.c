@@ -151,7 +151,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
             "RepiDesconstMis(): Num Error: %d, client a tencat la connexió",
             res);
     return -3;
-  } else if (res == -2 || strcmp(tipus, OBT) != 0) {
+  } else if (res == -2 || memcmp(tipus, OBT, 3) != 0) {
     sprintf(TextRes, "RepiDesconstMis(): Num Error: %d, protocol incorrecta",
             res);
     return -2;
@@ -166,7 +166,10 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   memcpy(NomFitx, info1, long1);
 
   // Mirar si el fitxer existeix i enviarlo al client
-  fp = fopen(NomFitx, "r");
+  char path[200];
+  sprintf(path, "/home/user/Apunts-UDG/Xarxes/PRA2-UEB%s", NomFitx);
+
+  fp = fopen(path, "r");
   if (fp == NULL) {
     // TODO: Millorar la construccio del missatge d'error
     ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
@@ -351,6 +354,8 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
   }
 
   // Comprobar el tipus
+  // TODO: Aixo esta malament tipus te 3 caracters i no acaba en \0 per tant
+  // aixo pot fallar
   if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
       strcmp(tipus, ERR) != 0) {
     return -2;
