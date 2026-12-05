@@ -32,7 +32,6 @@
 
 char IP[16] = "127.0.0.1";
 int port;
-int socketServer;
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -80,7 +79,6 @@ int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes) {
     sprintf(TextRes, "Tot bé");
     *SckEsc = res;
     port = portTCPser;
-    socketServer = res;
     return 0;
   }
 }
@@ -99,7 +97,7 @@ int UEBs_AcceptaConnexio(int SckEsc, char *TextRes) {
   int res;
   int err;
 
-  res = TCP_AcceptaConnexio(socketServer, IP, &port);
+  res = TCP_AcceptaConnexio(SckEsc, IP, &port);
 
   if (res == -1) {
     sprintf(TextRes, "TCP_AcceptaConnexio(): errno: %d, %s", err,
