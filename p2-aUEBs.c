@@ -20,10 +20,14 @@
 #include "p2-aUEBs.h"
 #include "p2-tTCP.h"
 #include <stdio.h>
+#include <string.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 
 /* #define XYZ       1500                                                 */
+#define OBT "OBT"
+#define COR "COR"
+#define ERR "ERR"
 
 char IP[16] = "127.0.0.1";
 int port;
@@ -221,7 +225,37 @@ int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio).       */
-int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {}
+int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
+  char missatge[10006];
+  char mida[4];
+  int midaPUEB = 0;
+  int enviat;
+
+  if (long1 > 9999) {
+    return -1;
+  }
+
+  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
+      strcmp(tipus, ERR) != 0) {
+    return -1;
+  }
+
+  sprintf(mida, "%d", long1);
+
+  memcpy(missatge, tipus, 3);
+  memcpy(missatge + 3, mida, 4);
+  memcpy(missatge + 7, info1, long1);
+
+  midaPUEB = 3 + 4 + long1;
+
+  enviat = TCP_Envia(SckCon, missatge, midaPUEB);
+
+  if (enviat == -1) {
+    return -1;
+  }
+
+  return 0;
+}
 
 /* Rep a través del socket TCP “connectat” d’identificador “SckCon” un    */
 /* missatge de PUEB i el "desconstrueix", és a dir, obté els seus camps   */
