@@ -30,7 +30,7 @@
 #define COR "COR"
 #define ERR "ERR"
 
-char IP[16] = "127.0.0.1";
+char IP[16] = "0.0.0.0";
 static int port;
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
