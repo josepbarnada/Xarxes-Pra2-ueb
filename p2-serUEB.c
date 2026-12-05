@@ -29,7 +29,7 @@
 #define CONFIG_PATH "p2-serUEB.cfg"
 #define CONFIG_NUM_PORT_VARIABLE "numportTCP"
 
-int port;
+static int port;
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */

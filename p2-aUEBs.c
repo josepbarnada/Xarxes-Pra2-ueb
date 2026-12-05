@@ -31,7 +31,7 @@
 #define ERR "ERR"
 
 char IP[16] = "127.0.0.1";
-int port;
+static int port;
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
