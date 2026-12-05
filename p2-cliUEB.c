@@ -75,7 +75,7 @@ int main(int argc, char *argv[]) {
       // ii tancar el socket cliento algo??
     }
 
-    // long_fit = strlen(nom_fitxer);
+    long_fit = strlen(nom_fitxer);
 
     UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
     printf("Fitxer llegit: %s\n", fitxer);
