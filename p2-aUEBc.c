@@ -60,6 +60,16 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* -1 si hi ha un error a la interfície de sockets.                       */
 int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes)
 {
+    int socket_client = TCP_CreaSockClient(IPser, portTCPser);
+    
+    if (socket_client == -1) {
+        T_ObteTextRes(TextRes);
+        printf("Error: %s\n", TextRes);
+        TCP_TancaSock(socket_client);
+        return -1;
+    }
+    sprintf(TextRes,"Tot bé");
+    return socket_client;
 	
 }
 
@@ -83,7 +93,13 @@ int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes)
 /* -3 si l'altra part tanca la connexió.                                  */
 int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx, char *TextRes)
 {
-	
+    if (TCP_Envia(SckCon, Fitx, LongFitx)==-1) {
+        T_ObteTextRes(TextRes);
+        printf("Error: %s\n", TextRes);
+        TCP_TancaSock(SckCon);
+        exit(-1);
+      }
+    sprintf(TextRes,"Tot bé");	
 }
 
 /* Tanca la connexió TCP d'identificador "SckCon".                        */
@@ -97,7 +113,14 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx, 
 /*  -1 si hi ha un error a la interfície de sockets.                      */
 int UEBc_TancaConnexio(int SckCon, char *TextRes)
 {
-	
+	if (TCP_TancaSock(SckCon)==-1){
+        T_ObteTextRes(TextRes);
+        printf("Error: %s\n", TextRes);
+        TCP_TancaSock(SckCon);
+        return -1;
+    }
+    sprintf(TextRes,"Tot bé");
+    return 0;
 }
 
 /* Donat el socket TCP “connectat” d’identificador “SckCon”, troba        */
@@ -117,7 +140,14 @@ int UEBc_TancaConnexio(int SckCon, char *TextRes)
 /*  -1 si hi ha un error a la interfície de sockets.                      */
 int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPrem, int *portTCPrem, char *TextRes)
 {
-	
+    if (TCP_TrobaAdrSockLoc(SckCon, IPloc, portTCPloc)==-1){
+        T_ObteTextRes(TextRes);
+        printf("Error: %s\n", TextRes);
+        TCP_TancaSock(SckCon);
+        return -1;
+    }
+    sprintf(TextRes,"Tot bé");
+    return 0;
 }
 
 /* Definició de funcions INTERNES, és a dir, funcions que es fan servir   */
