@@ -171,7 +171,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
     // TODO: Millorar la construccio del missatge d'error
     ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
     sprintf(TextRes, "Num Error: %d, fitxer no trobat", res);
-    return -4;
+    return 1;
   }
 
   while ((c = fgetc(fp)) != EOF) {
@@ -179,9 +179,9 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
     long2++;
     if (long2 > 9999) {
       ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20);
-      sprintf(TextRes, "Num Error: %d, fitxer massa gran", res);
+      sprintf(TextRes, "Num Error: -4, fitxer massa gran");
       fclose(fp);
-      return -2;
+      return -4;
     }
   }
   fclose(fp);
