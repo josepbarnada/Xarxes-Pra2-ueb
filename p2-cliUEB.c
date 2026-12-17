@@ -96,6 +96,15 @@ int main(int argc, char *argv[]) {
       case 0: /* 0 si el fitxer existeix al servidor;  */ 
         fitxer[long_fit] = '\0'; //per no llegir brossa
         printf("Fitxer llegit: \n%s\n", fitxer);
+
+        FILE *fp;
+        fp = fopen(nom_fitxer+1, "w"); //el +1 per no pillar la /
+        if (fp == NULL) {
+          break;
+        }   
+        fwrite(fitxer, sizeof(char), long_fit, fp);        
+        fclose(fp);
+
         break;
 
       case 1: /*  1 la petició és ERRònia (p.e., el fitxer no existeix); */
