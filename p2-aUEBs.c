@@ -22,6 +22,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 
@@ -45,7 +47,8 @@ static char pathCarpeta[MAX_PATH_LENGTH];
 
 /* int FuncioInterna(arg1, arg2...);                                      */
 
-int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1);
+int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
+                 double *tempsEnviament, double *velocitatEnviament);
 int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 
 /* Definició de funcions EXTERNES, és a dir, funcions que es criden des   */
@@ -135,6 +138,7 @@ int UEBs_AcceptaConnexio(int SckEsc, char *TextRes) {
 /* -4 si hi ha problemes amb el fitxer de la petició (p.e., nomfitxer no  */
 /*  comença per /, fitxer no es pot llegir, fitxer massa gran, etc.).     */
 int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
+                        double *tempsEnviament, double *velocitatEnviament,
                         char *TextRes) {
   char tipus[3];
 
@@ -172,7 +176,8 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   memcpy(NomFitx, info1, long1);
 
   if (NomFitx[0] != '/') {
-    ConstiEnvMis(SckCon, ERR, "3 nom fitxer no comença per /", 31);
+    ConstiEnvMis(SckCon, ERR, "3 nom fitxer no comença per /", 31,
+                 tempsEnviament, velocitatEnviament);
     sprintf(TextRes, "Num Error: -4, nom fitxer no comença per /");
     return -4;
   }
@@ -185,7 +190,8 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   fp = fopen(path, "r");
   if (fp == NULL) {
     // TODO: Millorar la construccio del missatge d'error
-    ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
+    ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19, tempsEnviament,
+                 velocitatEnviament);
     sprintf(TextRes, "Num Error: 1, fitxer no trobat");
     return 1;
   }
@@ -194,7 +200,8 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
     info2[long2] = c;
     long2++;
     if (long2 > 9999) {
-      ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20);
+      ConstiEnvMis(SckCon, ERR, "2 fitxer massa gran", 20, tempsEnviament,
+                   velocitatEnviament);
       sprintf(TextRes, "Num Error: -4, fitxer massa gran");
       fclose(fp);
       return -4;
@@ -202,7 +209,9 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   }
   fclose(fp);
 
-  res = ConstiEnvMis(SckCon, COR, info2, long2);
+  res = ConstiEnvMis(SckCon, COR, info2, long2, tempsEnviament,
+                     velocitatEnviament);
+
   if (res == -2) {
     sprintf(TextRes, "RepiDesconstMis(): Num Error: %d, protocol incorrecta",
             res);
@@ -309,7 +318,8 @@ int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error a la interfície de sockets;                       */
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio).       */
-int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
+int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
+                 double *tempsEnviament, double *velocitatEnviament) {
   char missatge[10006];
   char mida[4];
   int midaPUEB = 0;
@@ -332,7 +342,14 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
 
   midaPUEB = 3 + 4 + long1;
 
+  time_t temps0, temps1;
+
+  time(&temps0);
   enviat = TCP_Envia(SckCon, missatge, midaPUEB);
+  time(&temps1);
+
+  *tempsEnviament = (double)(temps1 - temps0);
+  *velocitatEnviament = (double)((double)midaPUEB * 8 / *tempsEnviament);
 
   if (enviat == -1) {
     return -1;

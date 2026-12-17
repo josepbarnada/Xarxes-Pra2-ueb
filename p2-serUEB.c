@@ -81,7 +81,10 @@ int main(int argc, char *argv[]) {
     while (1) {
       char tipus[4] = {0};
       char info[9999] = {0};
-      res = UEBs_ServeixPeticio(socketClient, tipus, info, TextRes);
+      double tempsEnviament, velocitatEnviament;
+
+      res = UEBs_ServeixPeticio(socketClient, tipus, info, &tempsEnviament,
+                                &velocitatEnviament, TextRes);
 
       if (res == -3) {
         log("El client ha tancat la connexio.\n");
@@ -89,6 +92,9 @@ int main(int argc, char *argv[]) {
       }
 
       mostrarPeticio(tipus, info, res, TextRes, socketClient, socketServidor);
+      sprintf(msg, "Temps enviament: %fs\nVelocitat enviament: %f bits/s\n",
+              tempsEnviament, velocitatEnviament);
+      log(msg);
     }
     res = UEBs_TancaConnexio(socketClient, TextRes);
   }
