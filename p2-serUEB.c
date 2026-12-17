@@ -28,9 +28,13 @@
 /* #define XYZ       1500                                                 */
 #define CONFIG_PATH "p2-serUEB.cfg"
 #define CONFIG_NUM_PORT_VARIABLE "numportTCP"
+#define CONFIG_PATH_VARIABLE "Arrel"
+
 #define IP_LONG 16
+#define MAX_PATH_LENGTH 256
 
 static int port;
+static char path[MAX_PATH_LENGTH];
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -58,7 +62,7 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  res = UEBs_IniciaServ(&socketServidor, port, TextRes);
+  res = UEBs_IniciaServ(&socketServidor, port, path, TextRes);
   printf("Servidor iniciat | Port: %d\n", port);
 
   while (1) {
@@ -162,6 +166,9 @@ int carregaConfiguracio() {
 
     if (strcmp(variable, CONFIG_NUM_PORT_VARIABLE) == 0) {
       port = atoi(valor);
+    }
+    if (strcmp(variable, CONFIG_PATH_VARIABLE) == 0) {
+      strcpy(path, valor);
     }
   }
 

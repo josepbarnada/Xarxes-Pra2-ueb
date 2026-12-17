@@ -16,11 +16,11 @@
 /* En termes de capes de l'aplicació, aquest conjunt de funcions          */
 /* EXTERNES formen la interfície de la capa UEB, en la part servidora.    */
 
-int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes);
+int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *path, char *TextRes);
 int UEBs_AcceptaConnexio(int SckEsc, char *TextRes);
-int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx, char *TextRes);
+int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
+                        char *TextRes);
 int UEBs_TancaConnexio(int SckCon, char *TextRes);
-int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc, char *IPrem, int *portTCPrem, char *TextRes);
+int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
+                             char *IPrem, int *portTCPrem, char *TextRes);
 /* int UEBs_FuncioExterna(arg1, arg2...);                                 */
-
-

@@ -30,8 +30,12 @@
 #define COR "COR"
 #define ERR "ERR"
 
-char IP[16] = "0.0.0.0";
+#define IP_LONG 16
+#define MAX_PATH_LENGTH 256
+
+char IP[IP_LONG] = "0.0.0.0";
 static int port;
+static char pathCarpeta[MAX_PATH_LENGTH];
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -66,7 +70,7 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1);
 /* Retorna:                                                               */
 /*  0 si tot va bé;                                                       */
 /* -1 si hi ha un error en la interfície de sockets.                      */
-int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes) {
+int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *path, char *TextRes) {
   int res;
   int err;
 
@@ -79,6 +83,7 @@ int UEBs_IniciaServ(int *SckEsc, int portTCPser, char *TextRes) {
     sprintf(TextRes, "Tot bé");
     *SckEsc = res;
     port = portTCPser;
+    strcpy(pathCarpeta, path);
     return 0;
   }
 }
@@ -167,14 +172,15 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   memcpy(NomFitx, info1, long1);
 
   // Mirar si el fitxer existeix i enviarlo al client
-  char path[200];
-  sprintf(path, "/home/user/Apunts-UDG/Xarxes/PRA2-UEB%s", NomFitx);
+  char path[512];
+
+  sprintf(path, "%s%s", pathCarpeta, NomFitx);
 
   fp = fopen(path, "r");
   if (fp == NULL) {
     // TODO: Millorar la construccio del missatge d'error
     ConstiEnvMis(SckCon, ERR, "1 fitxer no trobat", 19);
-    sprintf(TextRes, "Num Error: %d, fitxer no trobat", res);
+    sprintf(TextRes, "Num Error: 1, fitxer no trobat");
     return 1;
   }
 
