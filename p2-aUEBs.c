@@ -321,7 +321,7 @@ int UEBs_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
 int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
                  double *tempsEnviament, double *velocitatEnviament) {
   char missatge[10006];
-  char mida[4];
+  char mida[5];
   int midaPUEB = 0;
   int enviat;
 
@@ -334,7 +334,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
     return -2;
   }
 
-  sprintf(mida, "%u", long1);
+  sprintf(mida, "%04d", long1);
 
   memcpy(missatge, tipus, 3);
   memcpy(missatge + 3, mida, 4);
@@ -375,7 +375,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
 /* -3 si l'altra part tanca la connexió.                                  */
 int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
   int rebut;
-  char mida[4];
+  char mida[5];
 
   rebut = TCP_Rep(SckCon, tipus, 3);
 
@@ -398,6 +398,7 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
     return -1;
   }
 
+  mida[4] = '\0';
   *long1 = atoi(mida);
   if (*long1 < 0 || *long1 > 9999) {
     return -2;

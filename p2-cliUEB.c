@@ -68,7 +68,7 @@ int main(int argc, char *argv[]) {
     }
 
 
-    DNSc_ResolDNSaIP(nom_host, IP_host, TextRes);
+    DNSc_ResolDNSaIP(nom_host, IP_host, TextRes); //clar si falla... he de tenir alguna IP no?? o tornar a demanarr...... peroo clar pot fallar pq sha escrit alugn malament ooo pq es una ip en cmptes d un DNS....
 
     if (strcmp(IP_host, host_actual) || port!=port_actual){
       if (port_actual != -1) //vol dir que teniem alguna conexio feta...

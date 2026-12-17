@@ -124,13 +124,6 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
 
   res = RepiDesconstMis(SckCon, tipus, Fitx, LongFitx);
 
-  if (memcmp(tipus, ERR,
-             3) ==
-      0) { // nose si sha de tractar aqui el text que hi ha a info.....
-    sprintf(TextRes, "La petició és errònia");
-    return 1;
-  }
-
   if (res == -1) { /* -1 si hi ha un error a la interfície de sockets;*/
     sprintf(TextRes, "RepiDesconstMis(): errno: %d, %s", err,
             T_ObteTextRes(&err));
@@ -145,6 +138,12 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
             T_ObteTextRes(&err));
     return -3;
   }
+
+  if (memcmp(tipus, ERR, 3) == 0) { // nose si sha de tractar aqui el text que hi ha a info.....
+    sprintf(TextRes, "La petició és errònia");
+    return 1;
+  }
+
   /*  0 si tot va bé; */
 
   sprintf(TextRes, "Tot bé");
@@ -235,7 +234,7 @@ int UEBc_TrobaAdrSckConnexio(int SckCon, char *IPloc, int *portTCPloc,
 /* -2 si protocol és incorrecte (longitud camps, tipus de peticio).       */
 int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
   char missatge[10006];
-  char mida[4];
+  char mida[5];
   int midaPUEB = 0;
   int enviat;
 
@@ -248,7 +247,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
     return -2;
   }
 
-  sprintf(mida, "%d", long1);
+  sprintf(mida, "%04d", long1);
 
   memcpy(missatge, tipus, 3);
   memcpy(missatge + 3, mida, 4);
@@ -282,7 +281,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
 /* -3 si l'altra part tanca la connexió.                                  */
 int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
   int rebut;
-  char mida[4];
+  char mida[5];
 
   rebut = TCP_Rep(SckCon, tipus, 3);
 
@@ -305,6 +304,7 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
     return -1;
   }
 
+  mida[4] = '\0';
   *long1 = atoi(mida);
   if (*long1 < 0 || *long1 > 9999) {
     return -2;
