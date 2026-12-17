@@ -171,6 +171,12 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   TipusPeticio[4] = '\0';
   memcpy(NomFitx, info1, long1);
 
+  if (NomFitx[0] != '/') {
+    ConstiEnvMis(SckCon, ERR, "3 nom fitxer no comença per /", 31);
+    sprintf(TextRes, "Num Error: -4, nom fitxer no comença per /");
+    return -4;
+  }
+
   // Mirar si el fitxer existeix i enviarlo al client
   char path[512];
 
