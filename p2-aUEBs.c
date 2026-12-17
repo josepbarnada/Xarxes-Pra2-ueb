@@ -163,6 +163,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   }
 
   memcpy(TipusPeticio, tipus, 3);
+  TipusPeticio[4] = '\0';
   memcpy(NomFitx, info1, long1);
 
   // Mirar si el fitxer existeix i enviarlo al client
@@ -304,8 +305,8 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
     return -2;
   }
 
-  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
-      strcmp(tipus, ERR) != 0) {
+  if (memcmp(tipus, OBT, 3) != 0 && memcmp(tipus, COR, 3) != 0 &&
+      memcmp(tipus, ERR, 3) != 0) {
     return -2;
   }
 

@@ -28,6 +28,7 @@
 /* #define XYZ       1500                                                 */
 #define CONFIG_PATH "p2-serUEB.cfg"
 #define CONFIG_NUM_PORT_VARIABLE "numportTCP"
+#define IP_LONG 16
 
 static int port;
 
@@ -39,6 +40,8 @@ static int port;
 
 /* int FuncioInterna(arg1, arg2...);                                      */
 
+void mostrarPeticio(char *tipus, char *info, int resPeticio,
+                    char *TextResPeticio, int socketClient, int socketServidor);
 int carregaConfiguracio();
 
 int main(int argc, char *argv[]) {
@@ -66,27 +69,16 @@ int main(int argc, char *argv[]) {
     }
 
     while (1) {
-      char tipus[3];
-      char info[9999];
+      char tipus[4] = {0};
+      char info[9999] = {0};
       res = UEBs_ServeixPeticio(socketClient, tipus, info, TextRes);
 
       if (res == -3) {
         printf("El client ha tancat la connexio.\n");
         break;
       }
-      if (res < 0) {
-        printf("Error (%d) servint petició:\n%s\n", res, TextRes);
-      }
 
-      printf("Missatge rebut:\n");
-      printf("\tTipus: %s\n", tipus);
-      printf("\tInfo: %s\n", info);
-
-      if (res == 0) {
-        printf("Missatge correcta\n");
-      } else if (res == 1) {
-        printf("Missatge incorrecta\n");
-      }
+      mostrarPeticio(tipus, info, res, TextRes, socketClient, socketServidor);
     }
     res = UEBs_TancaConnexio(socketClient, TextRes);
   }
@@ -103,6 +95,51 @@ int main(int argc, char *argv[]) {
 {
 
 } */
+
+// Funcio per mostrar l'estat d'una petició.
+// Mostra el missatge que ha rebut el servidor (tipus i info)
+// Mostra les adreces del servidor (socket, ip, port)
+// Mostra les adreces del client (socket, ip, port)
+void mostrarPeticio(char *tipus, char *info, int resPeticio,
+                    char *TextResPeticio, int socketClient,
+                    int socketServidor) {
+  char IPser[IP_LONG];
+  char IPcli[IP_LONG];
+
+  int portSer;
+  int portCli;
+
+  char TextRes[200];
+  int res;
+
+  res = UEBs_TrobaAdrSckConnexio(socketClient, IPser, &portSer, IPcli, &portCli,
+                                 TextRes);
+
+  printf("\nMissatge rebut:\n");
+  printf("\tTipus:    \t%s\n", tipus);
+  printf("\tInfo:     \t%s\n", info);
+
+  if (res == -1) {
+    printf("Error trobant adreces sockets:\n%s\n", TextRes);
+  } else {
+    printf("\nSocket Servidor:\n");
+    printf("\t@Socket:\t%d\n", socketServidor);
+    printf("\t@IP:    \t%s\n", IPser);
+    printf("\tPort:   \t%d\n", portSer);
+
+    printf("\nSocket Client:\n");
+    printf("\t@Socket:\t%d\n", socketClient);
+    printf("\t@IP:    \t%s\n", IPcli);
+    printf("\tPort:   \t%d\n", portCli);
+  }
+
+  if (resPeticio == 0) {
+    printf("\nPetició servida correctament\n");
+  } else {
+    printf("Error servint petició:\n%s\n", TextResPeticio);
+  }
+  printf("\n");
+}
 
 // Funció per carregar la configuració del servidor
 // llegeix el fitxer p2-serUEB.cfg i carrega la seva informació
