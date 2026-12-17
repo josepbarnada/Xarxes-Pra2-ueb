@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
   char nom_fitxer[200]; // la mida daquest es aixo???...
   char esquema[100], nom_host[100];
   char fitxer[9999]; // el contingut aixi??
-  int n, port, long_fit = 0;
+  int port, long_fit = 0;
 
   int port_actual = -1;
   char host_actual[100]="";
@@ -62,7 +62,10 @@ int main(int argc, char *argv[]) {
     printf("Entra una URI (format: \"pueb://nom_host(:port)/nom_fitxer\"): ");
     scanf("%s", uri);
     
-    n = desferURI(uri, esquema, nom_host, &port, nom_fitxer);
+    while(desferURI(uri, esquema, nom_host, &port, nom_fitxer)==-1){
+      printf("URI incorrecte!, torna a entrar (format: \"pueb://nom_host(:port)/nom_fitxer\"):");
+      scanf("%s", uri);
+    }
 
     if (strcmp(nom_host, host_actual) || port!=port_actual){
       if (port_actual != -1) //vol dir que teniem alguna conexio feta...
@@ -85,9 +88,28 @@ int main(int argc, char *argv[]) {
     printf("\n");
 
     long_fit = strlen(nom_fitxer);
-    UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
+    
+    switch (UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes)){
+      case 0: /* 0 si el fitxer existeix al servidor;  */ 
+        printf("Fitxer llegit: \n%s\n", fitxer);
+        break;
 
-    printf("Fitxer llegit: \n%s\n", fitxer);
+      case 1: /*  1 la petició és ERRònia (p.e., el fitxer no existeix); */
+        printf("Petició Errònia: \n%s\n", fitxer);
+        break;
+
+      case -1: /* -1 si hi ha un error a la interfície de sockets; */
+        printf("Error a la interfície de sockets: \n%s\n", fitxer);
+        break;
+
+      case -2: /* -2 si protocol és incorrecte (longitud camps, tipus de peticio, etc.); */
+        printf("El protocol és incorrecte: \n%s\n", fitxer);
+        break;
+
+      case -3: /* -3 si l'altra part tanca la connexió.*/
+        printf("El Servidor ha tancat la connexió: \n%s\n", fitxer);
+        break;
+    }
 
     printf("\n VOLS DEMANAR UN ALTRE FITXER? (0:no | 1:si):");
     scanf("%d", &continuar);
