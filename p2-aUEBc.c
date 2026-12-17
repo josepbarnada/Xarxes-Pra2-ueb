@@ -109,7 +109,7 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
                     char *TextRes) {
   int err;
   int res;
-  char tipus;
+  char tipus[3];
 
   res = ConstiEnvMis(SckCon, OBT, NomFitx, *LongFitx);
   if (res == -1) { /* -1 si hi ha un error a la interfície de sockets; */
@@ -124,8 +124,7 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
 
   res = RepiDesconstMis(SckCon, &tipus, Fitx, LongFitx);
 
-  if (tipus ==
-      ERR) { // nose si sha de tractar aqui el text que hi ha a info.....
+  if (memcmp(tipus, ERR, 3)) { // nose si sha de tractar aqui el text que hi ha a info.....
     sprintf(TextRes, "La petició és errònia");
     return 1;
   }
@@ -243,8 +242,8 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1) {
     return -2;
   }
 
-  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
-      strcmp(tipus, ERR) != 0) {
+  if (memcmp(tipus, OBT, 3) != 0 && memcmp(tipus, COR, 3) != 0 &&
+      memcmp(tipus, ERR, 3) != 0) {
     return -2;
   }
 
@@ -293,8 +292,8 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
   }
 
   // Comprobar el tipus
-  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
-      strcmp(tipus, ERR) != 0) {
+  if (memcmp(tipus, OBT, 3) != 0 && memcmp(tipus, COR, 3) != 0 &&
+      memcmp(tipus, ERR, 3) != 0) {
     return -2;
   }
 
