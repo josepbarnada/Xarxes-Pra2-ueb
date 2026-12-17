@@ -208,6 +208,8 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
         res, err, T_ObteTextRes(&err));
   }
 
+  sprintf(TextRes, "Petició servida correctament");
+
   return 0;
 }
 

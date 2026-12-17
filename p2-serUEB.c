@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /* Definició de constants, p.e., XYZ                                      */
 
@@ -47,6 +48,7 @@ static char path[MAX_PATH_LENGTH];
 void mostrarPeticio(char *tipus, char *info, int resPeticio,
                     char *TextResPeticio, int socketClient, int socketServidor);
 int carregaConfiguracio();
+int log(char *msg);
 
 int main(int argc, char *argv[]) {
   /* Declaració de variables, p.e., int n;                                 */
@@ -54,21 +56,25 @@ int main(int argc, char *argv[]) {
   char TextRes[200];
   int socketServidor;
   int socketClient;
+  char msg[1000];
 
   /* Expressions, estructures de control, crides a funcions, etc.          */
   res = carregaConfiguracio();
   if (res == -1) {
-    printf("Error carregant la configuració.\n");
+    log("Error carregant la configuració.\n");
     return -1;
   }
 
   res = UEBs_IniciaServ(&socketServidor, port, path, TextRes);
-  printf("Servidor iniciat | Port: %d\n", port);
+
+  sprintf(msg, "Servidor iniciat | Port: %d\n", port);
+  log(msg);
 
   while (1) {
     socketClient = UEBs_AcceptaConnexio(socketServidor, TextRes);
     if (socketClient == -1) {
-      printf("Error acceptant connexió del client:\n%s\n", TextRes);
+      sprintf(msg, "Error acceptant connexió del client:\n%s\n", TextRes);
+      log(msg);
       continue;
     }
 
@@ -78,7 +84,7 @@ int main(int argc, char *argv[]) {
       res = UEBs_ServeixPeticio(socketClient, tipus, info, TextRes);
 
       if (res == -3) {
-        printf("El client ha tancat la connexio.\n");
+        log("El client ha tancat la connexio.\n");
         break;
       }
 
@@ -116,33 +122,46 @@ void mostrarPeticio(char *tipus, char *info, int resPeticio,
   char TextRes[200];
   int res;
 
+  char msg[1000];
+
   res = UEBs_TrobaAdrSckConnexio(socketClient, IPser, &portSer, IPcli, &portCli,
                                  TextRes);
 
-  printf("\nMissatge rebut:\n");
-  printf("\tTipus:    \t%s\n", tipus);
-  printf("\tInfo:     \t%s\n", info);
-
   if (res == -1) {
-    printf("Error trobant adreces sockets:\n%s\n", TextRes);
+    sprintf(msg, "Error trobant adreces sockets:\n%s\n", TextRes);
+    log(msg);
   } else {
-    printf("\nSocket Servidor:\n");
-    printf("\t@Socket:\t%d\n", socketServidor);
-    printf("\t@IP:    \t%s\n", IPser);
-    printf("\tPort:   \t%d\n", portSer);
 
-    printf("\nSocket Client:\n");
-    printf("\t@Socket:\t%d\n", socketClient);
-    printf("\t@IP:    \t%s\n", IPcli);
-    printf("\tPort:   \t%d\n", portCli);
+    sprintf(msg, "obtenir %s; %d(%s:%d); %d(%s:%d); %s\n", info, socketServidor,
+            IPser, portSer, socketClient, IPcli, portCli, TextResPeticio);
+    log(msg);
+  }
+}
+
+// Mostra el missatge per pantalla i també el guarda en el log.
+// Retorna:
+//  0 si tot va bé.
+//  -1 en cas de no poder obrir el fitxer.
+//  -2 en cas d'error al escriure el missatge.
+int log(char *msg) {
+  FILE *fp;
+
+  printf("%s\n", msg);
+
+  fp = fopen("serUEB.log", "a");
+  if (fp == NULL) {
+    return -1;
   }
 
-  if (resPeticio == 0) {
-    printf("\nPetició servida correctament\n");
-  } else {
-    printf("Error servint petició:\n%s\n", TextResPeticio);
+  int n = fwrite(msg, sizeof(char), strlen(msg), fp);
+
+  if (n != strlen(msg)) {
+    return -2;
   }
-  printf("\n");
+
+  fclose(fp);
+
+  return 0;
 }
 
 // Funció per carregar la configuració del servidor
