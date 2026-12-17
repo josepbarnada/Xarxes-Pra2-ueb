@@ -54,6 +54,8 @@ int main(int argc, char *argv[]) {
   char fitxer[9999]; // el contingut aixi??
   int n, port, long_fit = 0;
 
+  int port_actual = -1;
+  char host_actual[100]="";
   /* Expressions, estructures de control, crides a funcions, etc.          */
   while (continuar) {
 
@@ -61,12 +63,20 @@ int main(int argc, char *argv[]) {
     scanf("%s", uri);
     
     n = desferURI(uri, esquema, nom_host, &port, nom_fitxer);
-    socket_client = UEBc_DemanaConnexio(IPloc, port, TextRes);
-    
-    if (socket_client == -1) { // aqui o abans d dmeanr la uri?
-      // suposo qeu s'ha de fer algo itractar l'error...
-      // ii tancar el socket cliento algo??
+
+    if (strcmp(nom_host, host_actual) || port!=port_actual){
+      if (port_actual != -1) //vol dir que teniem alguna conexio feta...
+        UEBc_TancaConnexio(socket_client, TextRes);
+      socket_client = UEBc_DemanaConnexio(IPloc, port, TextRes);
+
+      if (socket_client == -1) {
+        printf("Error connexió: %s\n", TextRes);
+        break;
+      }
+      strcpy(host_actual, nom_host);
+      port_actual=port;
     }
+    
     
     printf("\n");
     printf("Socket Servidor (@IP:#port): %s:%d\n", nom_host, port);
@@ -76,14 +86,15 @@ int main(int argc, char *argv[]) {
 
     long_fit = strlen(nom_fitxer);
     UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
-    printf("Fitxer llegit: %s\n", fitxer);
+
+    printf("Fitxer llegit: \n%s\n", fitxer);
 
     printf("\n VOLS DEMANAR UN ALTRE FITXER? (0:no | 1:si):");
     scanf("%d", &continuar);
   }
 
   if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
-    // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
+    printf("Error tancant socket: %s\n", TextRes);
   }
 
   return 0;
