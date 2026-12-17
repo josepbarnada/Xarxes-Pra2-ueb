@@ -29,6 +29,7 @@ char IPloc[] = "127.0.0.1";
 
 /* #define XYZ       1500                                                 */
 #define IP_LONG 16
+#define PORT_TIPIC 8000
 
 /* Declaració de funcions INTERNES, és a dir, funcions que es fan servir  */
 /* només en aquest fitxer, p.e., int FuncioInterna(arg1, arg2...);        */
@@ -56,36 +57,35 @@ int main(int argc, char *argv[]) {
   /* Expressions, estructures de control, crides a funcions, etc.          */
   while (continuar) {
 
-    printf("Entra una URI (format: \"esq://nom_host(:port)/nom_fitxer\"): ");
+    printf("Entra una URI (format: \"pueb://nom_host(:port)/nom_fitxer\"): ");
     scanf("%s", uri);
-
+    
     n = desferURI(uri, esquema, nom_host, &port, nom_fitxer);
-    printf("\n");
-    printf("Nombre de valors assignats: %d\n", n);
-    printf("Esquema: %s\n", esquema);
-    printf("Nom DNS (o @IP): %s\n", nom_host);
-    printf("#port: %d\n", port);
-    printf("Nom fitxer: %s\n", nom_fitxer);
-    printf("\n");
-
     socket_client = UEBc_DemanaConnexio(IPloc, port, TextRes);
-
+    
     if (socket_client == -1) { // aqui o abans d dmeanr la uri?
       // suposo qeu s'ha de fer algo itractar l'error...
       // ii tancar el socket cliento algo??
     }
+    
+    printf("\n");
+    printf("Socket Servidor (@IP:#port): %s:%d\n", nom_host, port);
+    printf("Nom fitxer: %s\n", nom_fitxer);
+    printf("Socket Client (o cli-ser nose...): %d\n", socket_client);
+    printf("\n");
 
     long_fit = strlen(nom_fitxer);
-
     UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
     printf("Fitxer llegit: %s\n", fitxer);
 
     printf("\n VOLS DEMANAR UN ALTRE FITXER? (0:no | 1:si):");
     scanf("%d", &continuar);
   }
+
   if (UEBc_TancaConnexio(socket_client, TextRes) == -1) {
     // suposo que he de tractar l'error... i tornar a tancar el sokcet o algo
   }
+
   return 0;
 }
 
@@ -117,13 +117,12 @@ int main(int argc, char *argv[]) {
 /*  número de port o 3 si no en tenia.                                    */
 /*  -1 en la resta de casos.                                              */
 int desferURI(const char *uri, char *esq, char *nom_host, int *port,
-              char *nom_fitx) {
+              char *nom_fitx) {  ///////////////////////////////////////////////////////////////////he de tractar l'error de si no posar "pueb"...
   int nassignats;
   char port_str[100];
 
   strcpy(esq, "");
   strcpy(nom_host, "");
-  *port = 0;
   strcpy(nom_fitx, "");
 
   /* Es prova una assignació de 4 valors */
@@ -139,7 +138,7 @@ int desferURI(const char *uri, char *esq, char *nom_host, int *port,
   /* URIs sense #port, p.e., esq://host/fitx, tindran 2 valors assignats; */
   /* llavors es fa port = 0 i ...                                         */
   if (nassignats == 2)
-    *port = 0;
+    *port = PORT_TIPIC;
   /* ... es prova una nova assignació, ara de 3 valors */
   nassignats = sscanf(uri, "%[^:]://%[^/]%s", esq, nom_host, nom_fitx);
 
