@@ -25,7 +25,6 @@
 #include <string.h>
 
 /* Definició de constants, p.e., XYZ                                      */
-char IPloc[] = "127.0.0.1";
 
 /* #define XYZ       1500                                                 */
 #define IP_LONG 16
@@ -51,11 +50,12 @@ int main(int argc, char *argv[]) {
   char uri[200];
   char nom_fitxer[200]; // la mida daquest es aixo???...
   char esquema[100], nom_host[100];
+  char IP_host[16];
   char fitxer[9999]; // el contingut aixi??
   int port, long_fit = 0;
 
   int port_actual = -1;
-  char host_actual[100]="";
+  char host_actual[16]="";
   /* Expressions, estructures de control, crides a funcions, etc.          */
   while (continuar) {
 
@@ -67,47 +67,55 @@ int main(int argc, char *argv[]) {
       scanf("%s", uri);
     }
 
-    if (strcmp(nom_host, host_actual) || port!=port_actual){
+
+    DNSc_ResolDNSaIP(nom_host, IP_host, TextRes);
+
+    if (strcmp(IP_host, host_actual) || port!=port_actual){
       if (port_actual != -1) //vol dir que teniem alguna conexio feta...
         UEBc_TancaConnexio(socket_client, TextRes);
-      socket_client = UEBc_DemanaConnexio(IPloc, port, TextRes);
+      socket_client = UEBc_DemanaConnexio(IP_host, port, TextRes);
 
       if (socket_client == -1) {
         printf("Error connexió: %s\n", TextRes);
         break;
       }
-      strcpy(host_actual, nom_host);
+      strcpy(host_actual, IP_host);
       port_actual=port;
     }
     
     
     printf("\n");
-    printf("Socket Servidor (@IP:#port): %s:%d\n", nom_host, port);
+    printf("Socket Servidor (@IP:#port): %s:%d\n", IP_host, port);
     printf("Nom fitxer: %s\n", nom_fitxer);
-    printf("Socket Client (o cli-ser nose...): %d\n", socket_client);
+    printf("Socket Client: %d\n", socket_client);
     printf("\n");
 
     long_fit = strlen(nom_fitxer);
     
     switch (UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes)){
       case 0: /* 0 si el fitxer existeix al servidor;  */ 
+        fitxer[long_fit] = '\0'; //per no llegir brossa
         printf("Fitxer llegit: \n%s\n", fitxer);
         break;
 
       case 1: /*  1 la petició és ERRònia (p.e., el fitxer no existeix); */
-        printf("Petició Errònia: \n%s\n", fitxer);
+        fitxer[long_fit] = '\0';
+        printf("Petició Errònia: \n%s\n%s\n", fitxer, TextRes);
         break;
 
       case -1: /* -1 si hi ha un error a la interfície de sockets; */
-        printf("Error a la interfície de sockets: \n%s\n", fitxer);
+        fitxer[long_fit] = '\0';
+        printf("Error a la interfície de sockets: \n%s\n%s\n", fitxer, TextRes);
         break;
 
       case -2: /* -2 si protocol és incorrecte (longitud camps, tipus de peticio, etc.); */
-        printf("El protocol és incorrecte: \n%s\n", fitxer);
+        fitxer[long_fit] = '\0';
+        printf("El protocol és incorrecte: \n%s\n%s\n", fitxer, TextRes);
         break;
 
       case -3: /* -3 si l'altra part tanca la connexió.*/
-        printf("El Servidor ha tancat la connexió: \n%s\n", fitxer);
+        fitxer[long_fit] = '\0';
+        printf("El Servidor ha tancat la connexió: \n%s\n%s\n", fitxer, TextRes);
         break;
     }
 
@@ -161,6 +169,7 @@ int desferURI(const char *uri, char *esq, char *nom_host, int *port,
   /* Es prova una assignació de 4 valors */
   nassignats =
       sscanf(uri, "%[^:]://%[^:]:%[^/]%s", esq, nom_host, port_str, nom_fitx);
+
 
   /* URIs amb #port, p.e., esq://host:port/fitx, tindran 4 valors assignats */
   if (nassignats == 4) {
