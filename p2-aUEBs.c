@@ -354,10 +354,8 @@ int RepiDesconstMis(int SckCon, char *tipus, char *info1, int *long1) {
   }
 
   // Comprobar el tipus
-  // TODO: Aixo esta malament tipus te 3 caracters i no acaba en \0 per tant
-  // aixo pot fallar
-  if (strcmp(tipus, OBT) != 0 && strcmp(tipus, COR) != 0 &&
-      strcmp(tipus, ERR) != 0) {
+  if (memcmp(tipus, OBT, 3) != 0 && memcmp(tipus, COR, 3) != 0 &&
+      memcmp(tipus, ERR, 3) != 0) {
     return -2;
   }
 

@@ -60,7 +60,7 @@ int main(int argc, char *argv[]) {
 
   while (1) {
     socketClient = UEBs_AcceptaConnexio(socketServidor, TextRes);
-    if (res == -1) {
+    if (socketClient == -1) {
       printf("Error acceptant connexió del client:\n%s\n", TextRes);
       continue;
     }
@@ -70,13 +70,12 @@ int main(int argc, char *argv[]) {
       char info[9999];
       res = UEBs_ServeixPeticio(socketClient, tipus, info, TextRes);
 
-      if (res < 0) {
-        printf("Error servint petició:\n%s\n", TextRes);
-      }
-
       if (res == -3) {
-        // Client tanca la conexió
+        printf("El client ha tancat la connexio.\n");
         break;
+      }
+      if (res < 0) {
+        printf("Error (%d) servint petició:\n%s\n", res, TextRes);
       }
 
       printf("Missatge rebut:\n");
@@ -89,6 +88,7 @@ int main(int argc, char *argv[]) {
         printf("Missatge incorrecta\n");
       }
     }
+    res = UEBs_TancaConnexio(socketClient, TextRes);
   }
 }
 
