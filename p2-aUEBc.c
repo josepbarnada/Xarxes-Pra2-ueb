@@ -77,9 +77,9 @@ int UEBc_DemanaConnexio(const char *IPser, int portTCPser, char *TextRes) {
     return -1;
   }
 
-  if(TCP_DemanaConnexio(socket_client, IPser, portTCPser)==-1){
+  if (TCP_DemanaConnexio(socket_client, IPser, portTCPser) == -1) {
     sprintf(TextRes, "TCP_DemanaConnexio(): errno: %d, %s", err,
-        T_ObteTextRes(&err));
+            T_ObteTextRes(&err));
     return -1;
   }
 
@@ -122,9 +122,11 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
   }
   /*0 si tot va bé; */
 
-  res = RepiDesconstMis(SckCon, &tipus, Fitx, LongFitx);
+  res = RepiDesconstMis(SckCon, tipus, Fitx, LongFitx);
 
-  if (memcmp(tipus, ERR, 3)) { // nose si sha de tractar aqui el text que hi ha a info.....
+  if (memcmp(tipus, ERR,
+             3) ==
+      0) { // nose si sha de tractar aqui el text que hi ha a info.....
     sprintf(TextRes, "La petició és errònia");
     return 1;
   }
@@ -144,7 +146,6 @@ int UEBc_ObteFitxer(int SckCon, const char *NomFitx, char *Fitx, int *LongFitx,
     return -3;
   }
   /*  0 si tot va bé; */
-
 
   sprintf(TextRes, "Tot bé");
   return 0;
