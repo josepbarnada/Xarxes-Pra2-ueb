@@ -152,7 +152,7 @@ int UEBs_ServeixPeticio(int SckCon, char *TipusPeticio, char *NomFitx,
   int res;
 
   FILE *fp;
-  char c;
+  int c;
 
   res = RepiDesconstMis(SckCon, tipus, info1, &long1);
   if (res == -3) {
