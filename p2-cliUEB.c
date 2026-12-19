@@ -100,8 +100,9 @@ int main(int argc, char *argv[]) {
 
     time(&temps0);
     resposta = UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
-    time(&temps0);
+    time(&temps1);
     tempsTotal = (double)(temps1 - temps0);
+
     switch (resposta){
       case 0: /* 0 si el fitxer existeix al servidor;  */ 
         fitxer[long_fit] = '\0'; //per no llegir brossa
