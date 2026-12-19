@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
+#include <sys/time.h>
 #include <unistd.h>
 
 /* Definició de constants, p.e., XYZ                                      */
@@ -342,13 +342,14 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
 
   midaPUEB = 3 + 4 + long1;
 
-  time_t temps0, temps1;
+  struct timeval temps0, temps1;
 
-  time(&temps0);
+  gettimeofday(&temps0, NULL);
   enviat = TCP_Envia(SckCon, missatge, midaPUEB);
-  time(&temps1);
+  gettimeofday(&temps1, NULL);
 
-  *tempsEnviament = (double)(temps1 - temps0);
+  *tempsEnviament = (temps1.tv_sec - temps0.tv_sec) +
+                    (double)(temps1.tv_usec - temps0.tv_usec) / 1000;
   *velocitatEnviament = (double)((double)midaPUEB * 8 / *tempsEnviament);
 
   if (enviat == -1) {
