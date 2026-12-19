@@ -23,6 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+
 
 /* Definició de constants, p.e., XYZ                                      */
 
@@ -53,6 +55,7 @@ int main(int argc, char *argv[]) {
   char IP_host[16];
   char fitxer[9999]; // el contingut aixi??
   int port, long_fit = 0;
+  int resposta;
 
   int port_actual = -1;
   char host_actual[16]="";
@@ -91,11 +94,18 @@ int main(int argc, char *argv[]) {
     printf("\n");
 
     long_fit = strlen(nom_fitxer);
-    
-    switch (UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes)){
+    double tempsTotal;
+    time_t temps0, temps1;
+
+    time(&temps0);
+    resposta = UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
+    time(&temps0);
+    tempsTotal = (double)(temps1 - temps0);
+    switch (resposta){
       case 0: /* 0 si el fitxer existeix al servidor;  */ 
         fitxer[long_fit] = '\0'; //per no llegir brossa
-        printf("Fitxer llegit: \n%s\n", fitxer);
+        printf("Fitxer llegit: \n");
+        write(STDOUT_FILENO, fitxer, long_fit);
 
         FILE *fp;
         fp = fopen(nom_fitxer+1, "w"); //el +1 per no pillar la /
@@ -104,6 +114,8 @@ int main(int argc, char *argv[]) {
         }   
         fwrite(fitxer, sizeof(char), long_fit, fp);        
         fclose(fp);
+
+        printf("\n Temps Total: %fs\n", tempsTotal);
 
         break;
 
