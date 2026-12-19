@@ -349,7 +349,7 @@ int ConstiEnvMis(int SckCon, const char *tipus, const char *info1, int long1,
   gettimeofday(&temps1, NULL);
 
   *tempsEnviament = (temps1.tv_sec - temps0.tv_sec) +
-                    (double)(temps1.tv_usec - temps0.tv_usec) / 1000;
+                    (double)(temps1.tv_usec - temps0.tv_usec) / 1000000;
   *velocitatEnviament = (double)((double)midaPUEB * 8 / *tempsEnviament);
 
   if (enviat == -1) {

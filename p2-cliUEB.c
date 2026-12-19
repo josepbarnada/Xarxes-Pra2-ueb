@@ -105,7 +105,7 @@ int main(int argc, char *argv[]) {
         UEBc_ObteFitxer(socket_client, nom_fitxer, fitxer, &long_fit, TextRes);
     gettimeofday(&temps1, NULL);
     tempsTotal = (temps1.tv_sec - temps0.tv_sec) +
-                 (double)(temps1.tv_usec - temps0.tv_usec) / 1000;
+                 (double)(temps1.tv_usec - temps0.tv_usec) / 1000000;
 
     switch (resposta) {
     case 0:                    /* 0 si el fitxer existeix al servidor;  */
